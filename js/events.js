@@ -58,9 +58,13 @@
       ceremony: "Lễ Thành Hôn",
       inviteVerb: "Trân trọng báo tin vui đến",
       lead: "Chung vui cùng hai gia đình",
-      iso: null, // TODO: ngày báo hỉ
-      time: null,
-      venue: null,
+      iso: "2026-12-20T17:00:00+07:00",
+      time: "17:00",
+      venue: {
+        name: "Nhà hàng Vườn Cau",
+        address: "Số 360 Phan Văn Trị, phường Bình Lợi Trung, TP. Hồ Chí Minh",
+        mapQuery: "Nhà hàng Vườn Cau, 360 Phan Văn Trị, Bình Lợi Trung, Hồ Chí Minh",
+      },
       heroImage: "assets/gallery-5.jpg",
       heroPoster: false,
       firstSide: "trai",

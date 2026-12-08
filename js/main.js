@@ -292,7 +292,7 @@
     bindText("Xung", cap(xung));
     setLines(document.querySelector('[data-bind="invite-message"]'), [
       "Cảm ơn " + xung + " đã luôn đồng hành cùng " + MINH + ".",
-      EVENT.iso && EVENT_ID !== "bao-hi"
+      EVENT.iso
         ? "Mong được đón " + xung + " trong ngày vui này."
         : "Mong nhận được lời chúc phúc từ " + xung + ".",
     ]);
