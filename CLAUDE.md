@@ -12,7 +12,7 @@ One `index.html` renders **3 invitation variants** plus **per-guest personalizat
 | ----------------------- | -------------------- | ----------------------------------------------------------------------------- |
 | `nha-gai` (Lễ Vu Quy)   | Sun 11/10/2026 11:00 | bride's name + family shown first, Hero = `save-the-date-poster.jpg`          |
 | `nha-trai` (Lễ Tân Hôn) | Tue 13/10/2026 10:30 | Hero = `save-the-date-1310.jpg` (text centered, `heroPosition: "center 30%"`) |
-| `bao-hi` (Lễ Thành Hôn) | Sun 20/12/2026 17:00 | default variant; Nhà hàng Vườn Cau (HCM). Setting `iso`/`venue` to null shows "Sẽ thông báo sau" |
+| `bao-hi` (Lễ Thành Hôn) | Sun 20/12/2026 17:00 | default variant; Nhà hàng Vườn Cau (HCM). Rendered by its **own page `bao-hi.html`** (see below), not by `index.html` |
 
 ## Development
 
@@ -33,6 +33,7 @@ Plain static servers only understand the query form of links (`/?e=nha-gai&k=phu
 - **Pretty form:** `/{eventId}/{guestCode}`, e.g. `/nha-trai/phu`. Needs a host rewrite to `index.html`: `_redirects` (Netlify/Cloudflare Pages) and `vercel.json` are included.
 - **Query form:** `?e={eventId}&k={guestCode}`. Works on any host; `links.html` uses it only when a guest gets a variant other than their default. On GitHub Pages, `404.html` converts pretty links (`/nha-trai/phu` → `?e=nha-trai&k=phu`, `/phu` → `?phu`) with JS, but that response is HTTP 404 with no `og:*`, so Zalo/Messenger show no preview. Always send the short or query form.
 - `js/events.js` resolves the route into `window.WEDDING_ROUTE` (`{ eventId, code }`). An unknown event falls back to `WEDDING_DEFAULT_EVENT` (`bao-hi`). An unknown or missing code shows the generic "Quý khách" invite.
+- When the resolved event is `bao-hi`, an inline script in `index.html` right after `events.js` does `location.replace("bao-hi.html?e=bao-hi&k=<code>…")` (keeps `n`/`x`/`m` params and the hash). So the bare root URL also lands on `bao-hi.html`. Link previews still come from `index.html`'s `og:*` (crawlers do not run JS).
 - An inline script at the top of `<head>` injects `<base href>` when the path contains an event segment, so relative `css/`/`js/`/`assets/` URLs still resolve. `main.js` `fixHashLinksUnderBase()` re-points `#section` anchors to the current path.
 - The Hero `<img id="hero-photo">` has no `src` in HTML. An inline script right after it sets `src` from the event config during parse, so the default photo is never downloaded for poster variants. `<noscript>` provides the fallback. On landscape screens (`min-aspect-ratio: 1/1`) the portrait photo is shown whole in the center (`heroPosition` ignored) and `.hero::before` fills the sides with the same image blurred and wine-tinted, via `--hero-bg` set by that inline script (absolute URL, since `url()` in a custom property resolves against `css/`).
 
@@ -55,6 +56,18 @@ Plain static servers only understand the query form of links (`/?e=nha-gai&k=phu
   - Pick the variant per guest, copy the link.
   - "Đã gửi" checkboxes stored in `localStorage` (per origin). On `*.github.io` a button copies a `links.html#sent=<side>:<code>,…` link that re-imports them on the new domain.
   - Warns about duplicate or missing codes.
+
+### Báo hỉ page (`bao-hi.html`)
+
+Separate redesign in the "red champagne" style (wine `#511419`, cream `#ece4d8`, gold `#b58b2f`), modeled on a chungdoi.com minimalist template. It shares `js/events.js`, `js/guests/*.js`, `js/lunar.js`, `assets/music.mp3` and PhotoSwipe with `index.html`, and nothing else: editing `bao-hi.html` / `css/bao-hi.css` / `js/bao-hi.js` never affects `nha-trai`/`nha-gai`.
+
+- Flow: envelope-style cover `<dialog id="bh-gate">` ("Mở thiệp", opened inline during parse, once per session per guest: `sessionStorage` `bhGateSeen:<code>`; clicking starts the music) → Hero envelope with a polaroid sliding out (`html.bh-play` triggers the intro) → invite card (families, couple, guest line) → 3D coverflow album → party card (time, lunar date, countdown, calendar, Google Calendar link, RSVP button) → venue + lazy Google Maps iframe → gift QR cards → footer.
+- Auto-scroll (`initAutoScroll`): starts ~1.6s after the cover closes (or ~3.2s after load when the cover was already seen and the page is at the top), 40px/s on phones, 48px/s ≥768px. Any wheel/touch/pointer/key input stops it for good (no toggle button, by request). Paused while the RSVP dialog or PhotoSwipe is open or the tab is hidden; off with `prefers-reduced-motion`. The cover dispatches `bh:opened` on `document` when it is removed.
+- `js/bao-hi.js` re-implements (copies) guest lookup, calendar, gift QR, PhotoSwipe config and RSVP submit from `main.js`; keep both in sync when changing shared behaviour. RSVP is a `<dialog id="bh-rsvp">` posting to the same `WEDDING_RSVP_URL` with `event=bao-hi`.
+- Coverflow (`initCoverflow`): slides are `button.bh-cf__slide` with `--ar`, `data-full`, `data-w`/`data-h`, `data-desc`; autoplay 3.8s only while on screen, paused on hover/drag/hidden tab/open viewer, 7s hold after user interaction; tapping the centre slide opens PhotoSwipe, a side slide moves to it. Add wedding photos by adding slides (resized webp in `assets/bao-hi/album/`, full image for the viewer).
+- Wine cards: paper texture `assets/bao-hi/paper.jpg` (multiply) + gold hairline + offset shadow. Flowers (`.bh-deco--*`, `data-parallax`) overhang card edges and stay hidden until the first `[data-reveal]` of their `<section>` gets `.is-in` (`initReveal` adds it to the flowers too; the fade uses `translate`/`scale`, not `transform`, which parallax sets inline); on phones `.bh-page` clips horizontally, on ≥768px flowers may spill outside the paper column.
+- Assets in `assets/bao-hi/` (envelope back/front split from one image so the photo sits between them, seal, flower PNG→webp, paper, album webp). Bump the `?v=` query on `css/bao-hi.css`, `js/bao-hi.js` and `events.js` in `bao-hi.html` when deploying changes.
+- Fonts: Alex Brush (couple names, `--bh-font-couple`, same script as the `index.html` invite), Viaoda Libre (titles, guest name, numbers), Cormorant Garamond (body), The Nautigal (script accents), Be Vietnam Pro (bank details).
 
 ## Guest data
 

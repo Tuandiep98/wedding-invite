@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // Có JS: ẩn sẵn phần chờ hiệu ứng. Nếu bao-hi.js không chạy được thì sau 5 giây vẫn hiện nội dung.
+      document.documentElement.className += " js";
+      setTimeout(function () {
+        if (!window.__bhReady)
+          document.documentElement.className += " bh-play bh-fallback";
+      }, 5000);
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Báo hỉ Tuấn Điệp &amp; Thu Thảo · 20 · 12 · 2026" />
+    <title>Tuấn Điệp &amp; Thu Thảo · Báo hỉ</title>
+    <meta name="theme-color" content="#511419" />
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
+    <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:title" content="Tuấn Điệp &amp; Thu Thảo · Báo hỉ" />
+    <meta
+      property="og:description"
+      content="Trân trọng báo tin vui · Tiệc báo hỉ 17:00 Chủ Nhật 20 · 12 · 2026"
+    />
+    <meta
+      property="og:image"
+      content="https://tuandiepthuthao.date/assets/og-image.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Viaoda+Libre&family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=The+Nautigal:wght@400;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preload" as="image" href="assets/bao-hi/flower-spray.webp" />
+    <link rel="preload" as="image" href="assets/bao-hi/seal.webp" />
+    <link rel="preload" as="image" href="assets/bao-hi/envelope-back.webp" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css"
+    />
+    <link rel="stylesheet" href="css/bao-hi.css?v=20261209i" />
+    <!-- Dữ liệu dùng chung với index.html: khách mời, ngày giờ, địa điểm, tài khoản quà mừng -->
+    <script src="js/guests/nha-trai.js?v=20260929b"></script>
+    <script src="js/guests/nha-gai.js?v=20260929b"></script>
+    <script src="js/events.js?v=20261209a"></script>
+  </head>
+  <body class="bh">
+    <!-- ═══ Màn bìa: thẻ thiệp + nút Mở thiệp (mỗi link xem một lần trong phiên) ═══ -->
+    <dialog class="bh-gate" id="bh-gate" aria-labelledby="bh-gate-names">
+      <div class="bh-gate__hearts" id="bh-gate-hearts" aria-hidden="true"></div>
+      <div class="bh-gate__card" id="bh-gate-card">
+        <span class="bh-gate__flower bh-gate__flower--left" aria-hidden="true">
+          <img src="assets/bao-hi/flower-spray.webp" alt="" width="560" height="997" />
+        </span>
+        <span class="bh-gate__flower bh-gate__flower--right" aria-hidden="true">
+          <img src="assets/bao-hi/flower-spray.webp" alt="" width="560" height="997" />
+        </span>
+        <img
+          class="bh-gate__seal"
+          src="assets/bao-hi/seal.webp"
+          alt=""
+          width="280"
+          height="277"
+          aria-hidden="true"
+        />
+        <p class="bh-gate__kicker">Báo hỉ</p>
+        <h1 class="bh-gate__names" id="bh-gate-names">
+          <span data-bind="name-first">Tuấn Điệp</span>
+          <span class="bh-gate__amp" aria-hidden="true">&amp;</span>
+          <span data-bind="name-second">Thu Thảo</span>
+        </h1>
+        <p class="bh-orn" aria-hidden="true">❦</p>
+        <p class="bh-gate__date" data-bind="date-text">20 tháng 12, 2026</p>
+        <p class="bh-gate__to">
+          <span class="bh-gate__to-kicker">Thân gửi</span>
+          <span class="bh-gate__to-name" data-bind="guest-name">Quý khách</span>
+        </p>
+        <button type="button" class="bh-btn bh-btn--wine bh-gate__open" id="bh-gate-open">
+          Mở thiệp
+        </button>
+      </div>
+    </dialog>
+    <script>
+      // Mở màn bìa ngay khi parse để trang không lộ ra trước. Đã xem trong phiên này thì bỏ qua.
+      (function () {
+        var gate = document.getElementById("bh-gate");
+        var route = window.WEDDING_ROUTE || {};
+        var seen = false;
+        try {
+          seen = sessionStorage.getItem("bhGateSeen:" + (route.code || "")) === "1";
+        } catch (err) {}
+        if (seen || typeof gate.showModal !== "function") return;
+        gate.showModal();
+        document.documentElement.className += " bh-lock bh-gated";
+      })();
+    </script>
+
+    <main class="bh-page" id="bh-page">
+      <!-- ═══ Hero: ảnh polaroid rút ra từ phong bì ═══ -->
+      <header class="bh-hero" id="top">
+        <p class="bh-hero__kicker bh-intro" style="--d: 0s">Save the date</p>
+        <div class="bh-envelope bh-intro bh-intro--envelope" style="--d: 0.1s">
+          <img
+            class="bh-envelope__back"
+            src="assets/bao-hi/envelope-back.webp"
+            alt=""
+            width="760"
+            height="879"
+            aria-hidden="true"
+          />
+          <div class="bh-envelope__photo">
+            <div class="bh-envelope__slide">
+              <div class="bh-float" style="--float-dur: 6.5s; --float-delay: 0.4s">
+                <figure class="bh-polaroid">
+                  <img
+                    src="assets/bao-hi/album/gallery-5.webp"
+                    alt="Tuấn Điệp và Thu Thảo"
+                    width="720"
+                    height="1080"
+                  />
+                </figure>
+              </div>
+            </div>
+          </div>
+          <span class="bh-envelope__flower" aria-hidden="true">
+            <span class="bh-pop">
+              <span class="bh-float" style="--float-dur: 5s">
+                <img src="assets/bao-hi/flower-envelope.webp" alt="" width="480" height="1230" />
+              </span>
+            </span>
+          </span>
+          <img
+            class="bh-envelope__front"
+            src="assets/bao-hi/envelope-front.webp"
+            alt=""
+            width="760"
+            height="879"
+            aria-hidden="true"
+          />
+        </div>
+
+        <h2 class="bh-names bh-intro" style="--d: 1.05s" aria-label="Tuấn Điệp và Thu Thảo">
+          <span class="bh-names__amp" aria-hidden="true">&amp;</span>
+          <span class="bh-names__line" data-bind="name-first">Tuấn Điệp</span>
+          <span class="bh-names__line" data-bind="name-second">Thu Thảo</span>
+        </h2>
+        <p class="bh-hero__date bh-intro" style="--d: 1.25s" data-bind="date-long">
+          Chủ Nhật · 20 · 12 · 2026
+        </p>
+        <img
+          class="bh-hero__garland bh-intro"
+          style="--d: 1.4s"
+          src="assets/bao-hi/flower-garland.webp"
+          alt=""
+          width="1000"
+          height="214"
+          aria-hidden="true"
+        />
+      </header>
+
+      <!-- ═══ Thẻ 1: gia đình + tên cô dâu chú rể + lời nhắn riêng cho khách ═══ -->
+      <section class="bh-block bh-block--first" id="bh-invite" aria-labelledby="bh-invite-title">
+        <span class="bh-deco bh-deco--invite" data-parallax="0.14" aria-hidden="true">
+          <span class="bh-float" style="--float-dur: 5.5s; --float-delay: 0.6s">
+            <img src="assets/bao-hi/flower-spray.webp" alt="" width="560" height="997" loading="lazy" />
+          </span>
+        </span>
+        <div class="bh-card" data-reveal>
+          <h2 class="bh-card__title" id="bh-invite-title" data-bind="ceremony-title">
+            Thông tin lễ thành hôn
+          </h2>
+
+          <div class="bh-families" id="bh-families">
+            <div class="bh-family" data-side="trai">
+              <p class="bh-family__label">Nhà trai</p>
+              <p class="bh-family__names">Ông Đặng Văn Chung<br />Bà Mông Thị Xuân</p>
+              <p class="bh-family__address">Thôn Phước Lộc, xã Phước Sơn, TP.&nbsp;Đồng&nbsp;Nai</p>
+            </div>
+            <span class="bh-families__divider" aria-hidden="true"></span>
+            <div class="bh-family" data-side="gai">
+              <p class="bh-family__label">Nhà gái</p>
+              <p class="bh-family__names">Ông Nguyễn Đức Ngọc<br />Bà Hoàng Thị Len</p>
+              <p class="bh-family__address">
+                Tổ 34, khu phố Tân Phú, phường Đồng Phú, TP.&nbsp;Đồng&nbsp;Nai
+              </p>
+            </div>
+          </div>
+
+          <p class="bh-card__announce">
+            Trân trọng báo tin<br />Lễ thành hôn của con chúng tôi
+          </p>
+
+          <div class="bh-couple">
+            <p class="bh-couple__person">
+              <span class="bh-couple__name" data-bind="full-first">Đặng Tuấn Điệp</span>
+              <span class="bh-couple__role" data-bind="role-first">Quý Nam</span>
+            </p>
+            <span class="bh-couple__amp" aria-hidden="true">&amp;</span>
+            <p class="bh-couple__person">
+              <span class="bh-couple__name" data-bind="full-second">Nguyễn Thị Thu Thảo</span>
+              <span class="bh-couple__role" data-bind="role-second">Út Nữ</span>
+            </p>
+          </div>
+
+          <div class="bh-guest">
+            <p class="bh-guest__verb" data-bind="invite-verb">Trân trọng báo tin vui đến</p>
+            <p class="bh-guest__name" data-bind="guest-name">Quý khách</p>
+            <p class="bh-guest__message" data-bind="invite-message">
+              Cảm ơn quý khách đã luôn đồng hành cùng chúng tôi.<br />
+              Mong được đón quý khách trong ngày vui này.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ Album: vòng quay 3D, chạm ảnh giữa để xem toàn màn hình ═══ -->
+      <section class="bh-album" id="bh-album" aria-labelledby="bh-album-title">
+        <h2 class="bh-title" id="bh-album-title" data-reveal>Album ảnh</h2>
+        <div
+          class="bh-cf"
+          id="bh-cf"
+          role="region"
+          aria-roledescription="băng chuyền ảnh"
+          aria-label="Album ảnh cưới"
+          data-reveal
+          style="--d: 0.1s"
+        >
+          <div class="bh-cf__stage" id="bh-cf-stage" tabindex="0">
+            <button type="button" class="bh-cf__slide" style="--ar: 720 / 1080" data-full="assets/gallery-3.jpg" data-w="1717" data-h="2576" data-desc="Chỉ một ánh mắt là đủ hiểu nhau.">
+              <img src="assets/bao-hi/album/gallery-3.webp" alt="Nhìn nhau" width="720" height="1080" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="bh-cf__slide" style="--ar: 720 / 1080" data-full="assets/gallery-2.jpg" data-w="1717" data-h="2576" data-desc="Mọi thứ đã sẵn sàng cho ngày trọng đại.">
+              <img src="assets/bao-hi/album/gallery-2.webp" alt="Nhẫn và hoa" width="720" height="1080" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="bh-cf__slide" style="--ar: 720 / 1080" data-full="assets/gallery-4.jpg" data-w="1717" data-h="2576" data-desc="Một khoảnh khắc rất đời thường của hai đứa.">
+              <img src="assets/bao-hi/album/gallery-4.webp" alt="Sau tấm voan" width="720" height="1080" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="bh-cf__slide" style="--ar: 720 / 1080" data-full="assets/gallery-6.jpg" data-w="1717" data-h="2576">
+              <img src="assets/bao-hi/album/gallery-6.webp" alt="Trong vòng tay" width="720" height="1080" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="bh-cf__slide" style="--ar: 720 / 960" data-full="assets/gallery-10.jpg" data-w="1086" data-h="1448" data-desc="Chú rể và cô dâu nhí, cười thật tươi.">
+              <img src="assets/bao-hi/album/gallery-10.webp" alt="Phiên bản tí hon" width="720" height="960" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="bh-cf__slide" style="--ar: 720 / 960" data-full="assets/gallery-7.jpg" data-w="1086" data-h="1448">
+              <img src="assets/bao-hi/album/gallery-7.webp" alt="Nụ cười tí hon" width="720" height="960" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="bh-cf__slide" style="--ar: 720 / 960" data-full="assets/gallery-9.jpg" data-w="1086" data-h="1448">
+              <img src="assets/bao-hi/album/gallery-9.webp" alt="Bó hoa nhỏ" width="720" height="960" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="bh-cf__slide" style="--ar: 720 / 900" data-full="assets/gallery-8.jpg" data-w="1122" data-h="1402">
+              <img src="assets/bao-hi/album/gallery-8.webp" alt="Tựa vào nhau" width="720" height="900" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="bh-cf__slide" style="--ar: 720 / 990" data-full="assets/proposal-moment-1.jpg" data-w="1488" data-h="2047" data-desc="Một buổi chiều rất bình thường, anh hỏi em một câu.">
+              <img src="assets/bao-hi/album/proposal-moment-1.webp" alt="Khoảnh khắc cầu hôn" width="720" height="990" loading="lazy" decoding="async" />
+            </button>
+            <button type="button" class="bh-cf__slide" style="--ar: 720 / 960" data-full="assets/proposal-moment-2.jpg" data-w="1086" data-h="1448">
+              <img src="assets/bao-hi/album/proposal-moment-2.webp" alt="Em gật đầu" width="720" height="960" loading="lazy" decoding="async" />
+            </button>
+          </div>
+          <button type="button" class="bh-cf__nav bh-cf__nav--prev" aria-label="Ảnh trước">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
+          </button>
+          <button type="button" class="bh-cf__nav bh-cf__nav--next" aria-label="Ảnh sau">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" /></svg>
+          </button>
+          <p class="bh-cf__count" id="bh-cf-count" aria-live="polite">1 / 10</p>
+          <p class="bh-cf__caption" id="bh-cf-caption">Nhìn nhau</p>
+        </div>
+      </section>
+
+      <!-- ═══ Thẻ 2: thời gian, âm lịch, đếm ngược, lịch tháng, RSVP ═══ -->
+      <section class="bh-block" id="bh-party" aria-labelledby="bh-party-title">
+        <span class="bh-deco bh-deco--party" data-parallax="0.12" aria-hidden="true">
+          <span class="bh-float" style="--float-dur: 6s; --float-delay: 0.3s">
+            <img src="assets/bao-hi/flower-vertical.webp" alt="" width="300" height="723" loading="lazy" />
+          </span>
+        </span>
+        <div class="bh-card bh-card--party" data-reveal>
+          <h2 class="bh-card__title" id="bh-party-title">Tiệc báo hỉ</h2>
+          <p class="bh-card__sub">Sẽ diễn ra vào lúc</p>
+
+          <div class="bh-when">
+            <p class="bh-when__row">
+              <span data-bind="time">17:00</span>
+              <span data-bind="weekday">Chủ Nhật</span>
+            </p>
+            <div class="bh-when__date">
+              <span class="bh-when__day" data-bind="day">20</span>
+              <span class="bh-when__divider" aria-hidden="true"></span>
+              <span class="bh-when__month">
+                <span data-bind="month">Tháng 12</span>
+                <span class="bh-when__year" data-bind="year">2026</span>
+              </span>
+            </div>
+            <p class="bh-when__lunar" data-bind="lunar"></p>
+          </div>
+
+          <div class="bh-countdown" id="bh-countdown">
+            <p class="bh-countdown__title">Cùng đếm ngược</p>
+            <div class="bh-countdown__grid" id="bh-countdown-grid">
+              <div class="bh-countdown__unit">
+                <span class="bh-countdown__value" id="bh-cd-days">00</span>
+                <span class="bh-countdown__label">ngày</span>
+              </div>
+              <div class="bh-countdown__unit">
+                <span class="bh-countdown__value" id="bh-cd-hours">00</span>
+                <span class="bh-countdown__label">giờ</span>
+              </div>
+              <div class="bh-countdown__unit">
+                <span class="bh-countdown__value" id="bh-cd-mins">00</span>
+                <span class="bh-countdown__label">phút</span>
+              </div>
+              <div class="bh-countdown__unit">
+                <span class="bh-countdown__value" id="bh-cd-secs">00</span>
+                <span class="bh-countdown__label">giây</span>
+              </div>
+            </div>
+            <p class="bh-countdown__done" id="bh-countdown-done" hidden>Hôm nay là ngày vui!</p>
+          </div>
+
+          <div class="bh-calendar">
+            <p class="bh-calendar__title" data-bind="calendar-title">Tháng 12 / 2026</p>
+            <table class="bh-calendar__grid">
+              <thead>
+                <tr>
+                  <th scope="col">T2</th>
+                  <th scope="col">T3</th>
+                  <th scope="col">T4</th>
+                  <th scope="col">T5</th>
+                  <th scope="col">T6</th>
+                  <th scope="col">T7</th>
+                  <th scope="col">CN</th>
+                </tr>
+              </thead>
+              <tbody id="bh-calendar-body"></tbody>
+            </table>
+          </div>
+
+          <a class="bh-card__link" id="bh-gcal" href="#" target="_blank" rel="noopener">Thêm vào lịch</a>
+          <button type="button" class="bh-btn bh-btn--cream" data-open-rsvp>Xác nhận tham dự</button>
+        </div>
+      </section>
+
+      <!-- ═══ Địa điểm ═══ -->
+      <section class="bh-venue" id="bh-venue" aria-labelledby="bh-venue-title">
+        <h2 class="bh-title" id="bh-venue-title" data-reveal>Tiệc sẽ tổ chức tại</h2>
+        <p class="bh-venue__name" data-reveal style="--d: 0.08s" data-bind="venue-name">
+          Nhà hàng Vườn Cau
+        </p>
+        <p class="bh-venue__address" data-reveal style="--d: 0.14s" data-bind="venue-address">
+          Số 360 Phan Văn Trị, phường Bình Lợi Trung, TP. Hồ Chí Minh
+        </p>
+        <div class="bh-venue__map" data-reveal style="--d: 0.2s">
+          <iframe
+            id="bh-map"
+            title="Bản đồ đến nhà hàng"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <a class="bh-btn bh-btn--outline" id="bh-map-link" href="#" target="_blank" rel="noopener" data-reveal style="--d: 0.26s">
+          Chỉ đường
+        </a>
+      </section>
+
+      <!-- ═══ Quà mừng: QR VietQR dựng từ WEDDING_GIFT (js/events.js) ═══ -->
+      <section class="bh-gift" id="bh-gift" aria-labelledby="bh-gift-title">
+        <span class="bh-deco bh-deco--gift" data-parallax="0.12" aria-hidden="true">
+          <span class="bh-float" style="--float-dur: 5.2s; --float-delay: 0.9s">
+            <img src="assets/bao-hi/flower-peony.webp" alt="" width="480" height="406" loading="lazy" />
+          </span>
+        </span>
+        <h2 class="bh-title" id="bh-gift-title" data-reveal>Hộp quà mừng</h2>
+        <p class="bh-gift__lead" data-reveal style="--d: 0.08s" data-bind="gift-lead">
+          Sự hiện diện của quý khách là món quà quý giá nhất với chúng tôi.
+        </p>
+        <div class="bh-gift__grid" id="bh-gift-grid">
+          <article class="bh-gift__card" data-side="trai" data-reveal style="--d: 0.12s">
+            <p class="bh-gift__who">Chú rể</p>
+            <p class="bh-gift__holder-name">Tuấn Điệp</p>
+            <a class="bh-gift__qr" href="#" target="_blank" rel="noopener" aria-label="Mở mã QR chuyển khoản cho chú rể">
+              <img alt="Mã QR chuyển khoản cho chú rể" width="300" height="300" loading="lazy" />
+            </a>
+            <div class="bh-gift__info">
+              <p class="bh-gift__bank"></p>
+              <p class="bh-gift__account"></p>
+              <p class="bh-gift__holder"></p>
+              <button type="button" class="bh-gift__copy">Sao chép STK</button>
+            </div>
+            <p class="bh-gift__pending" hidden>Sẽ cập nhật</p>
+          </article>
+          <article class="bh-gift__card" data-side="gai" data-reveal style="--d: 0.2s">
+            <p class="bh-gift__who">Cô dâu</p>
+            <p class="bh-gift__holder-name">Thu Thảo</p>
+            <a class="bh-gift__qr" href="#" target="_blank" rel="noopener" aria-label="Mở mã QR chuyển khoản cho cô dâu">
+              <img alt="Mã QR chuyển khoản cho cô dâu" width="300" height="300" loading="lazy" />
+            </a>
+            <div class="bh-gift__info">
+              <p class="bh-gift__bank"></p>
+              <p class="bh-gift__account"></p>
+              <p class="bh-gift__holder"></p>
+              <button type="button" class="bh-gift__copy">Sao chép STK</button>
+            </div>
+            <p class="bh-gift__pending" hidden>Sẽ cập nhật</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ═══ Footer ═══ -->
+      <footer class="bh-footer">
+        <img
+          class="bh-footer__garland"
+          src="assets/bao-hi/flower-garland.webp"
+          alt=""
+          width="1000"
+          height="214"
+          loading="lazy"
+          aria-hidden="true"
+          data-reveal
+        />
+        <p class="bh-footer__text" data-reveal style="--d: 0.08s" data-bind="footer-text">
+          Trân trọng cảm ơn · Hẹn gặp quý khách trong ngày vui
+        </p>
+        <p class="bh-footer__names" data-reveal style="--d: 0.14s">
+          <span data-bind="name-first">Tuấn Điệp</span> &amp;
+          <span data-bind="name-second">Thu Thảo</span>
+        </p>
+        <p class="bh-footer__date" data-reveal style="--d: 0.2s" data-bind="date-short">
+          20 · 12 · 2026
+        </p>
+      </footer>
+    </main>
+
+    <!-- ═══ Form xác nhận tham dự (gửi ngầm tới Google Apps Script) ═══ -->
+    <dialog class="bh-modal" id="bh-rsvp" aria-labelledby="bh-rsvp-title">
+      <div class="bh-modal__inner">
+        <button type="button" class="bh-modal__close" data-close-rsvp aria-label="Đóng">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+        </button>
+        <p class="bh-modal__kicker" data-bind="rsvp-kicker">Hẹn gặp quý khách trong ngày vui</p>
+        <h2 class="bh-modal__title" id="bh-rsvp-title">Xác nhận tham dự</h2>
+        <form class="bh-form" id="bh-rsvp-form">
+          <input type="hidden" name="event" value="bao-hi" />
+          <input type="hidden" name="guest" id="bh-rsvp-guest" value="" />
+          <div class="bh-form__hp" aria-hidden="true">
+            <label for="bh-rsvp-website">Website</label>
+            <input id="bh-rsvp-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <div class="bh-form__row">
+            <label for="bh-name">Họ và tên</label>
+            <input id="bh-name" name="name" type="text" required autocomplete="name" placeholder="Nhập tên của quý khách" />
+          </div>
+          <fieldset class="bh-form__row bh-form__fieldset">
+            <legend><span data-bind="Xung">Quý khách</span> sẽ tham dự chứ?</legend>
+            <label class="bh-form__radio">
+              <input type="radio" name="attending" value="yes" checked />
+              <span>Có, sẽ tham dự</span>
+            </label>
+            <label class="bh-form__radio">
+              <input type="radio" name="attending" value="no" />
+              <span>Gửi lời chúc hạnh phúc hai vợ chồng nhé</span>
+            </label>
+          </fieldset>
+          <div class="bh-form__row">
+            <label for="bh-guests">Số khách đi cùng</label>
+            <select id="bh-guests" name="guests">
+              <option value="0">Không có ai đi cùng</option>
+              <option value="1">+1 người</option>
+              <option value="2">+2 người</option>
+              <option value="3">+3 người trở lên</option>
+            </select>
+          </div>
+          <div class="bh-form__row">
+            <label for="bh-message">Lời nhắn (tùy chọn)</label>
+            <textarea id="bh-message" name="message" rows="3" placeholder="Chúc mừng hạnh phúc..."></textarea>
+          </div>
+          <button class="bh-btn bh-btn--wine bh-form__submit" type="submit">Gửi xác nhận</button>
+          <p class="bh-form__status" id="bh-form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- ═══ Nhạc nền (bài cũ của site) ═══ -->
+    <button
+      type="button"
+      class="bh-music"
+      id="bh-music-toggle"
+      aria-pressed="false"
+      aria-label="Bật nhạc nền"
+      title="Nhạc nền"
+    >
+      <span class="bh-music__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <audio id="bh-music" loop preload="none">
+      <source src="assets/music.mp3" type="audio/mpeg" />
+    </audio>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/umd/photoswipe.umd.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/umd/photoswipe-lightbox.umd.min.js"
+      defer
+    ></script>
+    <script src="js/lunar.js?v=20260929b" defer></script>
+    <script src="js/bao-hi.js?v=20261209h" defer></script>
+  </body>
+</html>

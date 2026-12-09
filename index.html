@@ -62,6 +62,21 @@
     <script src="js/guests/nha-trai.js?v=20260929b"></script>
     <script src="js/guests/nha-gai.js?v=20260929b"></script>
     <script src="js/events.js?v=20260929b"></script>
+    <script>
+      // Thiệp báo hỉ có trang riêng (bao-hi.html): chuyển sang đó, giữ mã khách và tên/xưng hô trong link.
+      (function () {
+        var route = window.WEDDING_ROUTE;
+        if (!route || route.eventId !== "bao-hi") return;
+        var src = new URLSearchParams(location.search);
+        var q = new URLSearchParams();
+        q.set("e", "bao-hi");
+        if (route.code) q.set("k", route.code);
+        ["n", "x", "m"].forEach(function (key) {
+          if (src.get(key)) q.set(key, src.get(key));
+        });
+        location.replace("bao-hi.html?" + q.toString() + location.hash);
+      })();
+    </script>
   </head>
   <body>
     <!-- Hiệu ứng mở đầu: nhẫn cầu hôn -->
