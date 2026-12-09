@@ -561,6 +561,15 @@
       return d;
     }
 
+    function loadSlide(s) {
+      var img = s.querySelector("img");
+      var src = img.getAttribute("data-src");
+      if (src) {
+        img.src = src;
+        img.removeAttribute("data-src");
+      }
+    }
+
     function layout() {
       slides.forEach(function (s, i) {
         var d = offsetOf(i);
@@ -580,6 +589,8 @@
         s.style.opacity = op;
         s.style.zIndex = String(100 - a);
         s.style.visibility = a > 3 ? "hidden" : "visible";
+        // Chỉ tải ảnh đang thấy và ảnh kế tiếp, album nhiều ảnh vẫn nhẹ
+        if (a <= 4) loadSlide(s);
         s.tabIndex = a === 0 ? 0 : -1;
         s.setAttribute("aria-hidden", a === 0 ? "false" : "true");
         var label = s.querySelector("img").alt;
@@ -727,14 +738,24 @@
     '<path d="M9.5 9.5l13 13M22.5 9.5l-13 13"/></svg>';
   var viewer = null;
 
+  var THUMB_H = 180;
+
   function viewerSlides() {
     return coverflow.slides.map(function (s) {
       var img = s.querySelector("img");
+      var thumb = s.getAttribute("data-thumb") || "";
+      // Ảnh trên vòng quay đã tải thì làm ảnh chờ, chưa thì dùng ảnh nhỏ của dải
+      var loaded = img.complete && img.naturalWidth > 0;
       return {
         src: s.getAttribute("data-full"),
-        msrc: img.currentSrc || img.src,
+        srcset: s.getAttribute("data-srcset") || undefined,
+        msrc: loaded ? img.currentSrc || img.src : thumb,
         width: Number(s.getAttribute("data-w")),
         height: Number(s.getAttribute("data-h")),
+        thumb: thumb,
+        thumbW: Math.round(
+          (THUMB_H * Number(img.getAttribute("width"))) / Number(img.getAttribute("height")),
+        ),
         alt: img.alt,
         element: img,
         thumbCropped: true,
@@ -767,6 +788,87 @@
     });
   }
 
+  function registerThumbs() {
+    viewer.pswp.ui.registerElement({
+      name: "thumbs",
+      order: 10,
+      isButton: false,
+      appendTo: "root",
+      onInit: function (el, pswp) {
+        el.classList.add("pswp__hide-on-close");
+        el.setAttribute("role", "group");
+        el.setAttribute("aria-label", "Danh sách ảnh");
+        var buttons = [];
+        var current = -1;
+        var total = pswp.getNumItems();
+        for (var i = 0; i < total; i++) {
+          var data = pswp.getItemData(i);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pswp__thumb";
+          btn.setAttribute("aria-label", "Ảnh " + (i + 1) + ": " + (data.alt || ""));
+          var img = btn.appendChild(document.createElement("img"));
+          img.alt = "";
+          img.width = data.thumbW || 120;
+          img.height = THUMB_H;
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.src = data.thumb || data.msrc || "";
+          btn.addEventListener(
+            "click",
+            (function (idx) {
+              return function () {
+                pswp.goTo(idx);
+              };
+            })(i),
+          );
+          el.appendChild(btn);
+          buttons.push(btn);
+        }
+        // Lăn chuột dọc trên dải thì cuộn ngang dải, không phóng to ảnh
+        el.addEventListener(
+          "wheel",
+          function (e) {
+            e.stopPropagation();
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+              el.scrollLeft += e.deltaY;
+              e.preventDefault();
+            }
+          },
+          { passive: false },
+        );
+        function update(smooth) {
+          var idx = pswp.currIndex;
+          if (idx === current || !buttons[idx]) return;
+          if (buttons[current]) {
+            buttons[current].classList.remove("is-active");
+            buttons[current].removeAttribute("aria-current");
+          }
+          current = idx;
+          var btn = buttons[idx];
+          btn.classList.add("is-active");
+          btn.setAttribute("aria-current", "true");
+          var left = btn.offsetLeft - (el.clientWidth - btn.offsetWidth) / 2;
+          if (smooth && !prefersReduced && el.scrollTo) {
+            el.scrollTo({ left: left, behavior: "smooth" });
+          } else {
+            el.scrollLeft = left;
+          }
+        }
+        pswp.on("change", function () {
+          update(true);
+        });
+        update(false);
+        requestAnimationFrame(function () {
+          if (buttons[current]) {
+            el.scrollLeft =
+              buttons[current].offsetLeft - (el.clientWidth - buttons[current].offsetWidth) / 2;
+          }
+        });
+      },
+    });
+  }
+
   function openViewer(index) {
     if (!coverflow) return;
     if (!window.PhotoSwipeLightbox || !window.PhotoSwipe) {
@@ -782,10 +884,11 @@
         showAnimationDuration: 380,
         hideAnimationDuration: 320,
         easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        // Chừa chỗ cho dải ảnh nhỏ ở dưới
         paddingFn: function (viewport) {
-          if (viewport.x < 768) return { top: 0, bottom: 0, left: 0, right: 0 };
+          if (viewport.x < 768) return { top: 0, bottom: 68, left: 0, right: 0 };
           var side = viewport.x >= 1200 ? 104 : 72;
-          return { top: 64, bottom: 112, left: side, right: side };
+          return { top: 64, bottom: 180, left: side, right: side };
         },
         arrowPrevSVG: ICON_CHEVRON,
         arrowNextSVG: ICON_CHEVRON,
@@ -798,6 +901,7 @@
         errorMsg: "Không tải được ảnh",
       });
       viewer.on("uiRegister", registerCaption);
+      viewer.on("uiRegister", registerThumbs);
       // Đóng xem ảnh: vòng quay dừng ở đúng ảnh vừa xem
       viewer.on("close", function () {
         var idx = viewer.pswp ? viewer.pswp.currIndex : null;

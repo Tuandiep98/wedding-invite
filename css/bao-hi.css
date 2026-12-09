@@ -939,6 +939,8 @@ figure {
   margin-top: 1.4rem;
 }
 .bh-cf__stage {
+  /* chiều cao ảnh = 92% khung; ảnh ngang bị giới hạn bề rộng nên thấp hơn, vẫn đúng tỉ lệ */
+  --cf-h: 19.55rem;
   position: relative;
   height: 21.25rem;
   perspective: 1000px;
@@ -958,6 +960,7 @@ figure {
 }
 @media (min-width: 768px) {
   .bh-cf__stage {
+    --cf-h: 29.9rem;
     height: 32.5rem;
   }
 }
@@ -965,7 +968,7 @@ figure {
   position: absolute;
   left: 50%;
   top: 50%;
-  height: 92%;
+  width: min(calc(var(--cf-h) * var(--ar, 2 / 3)), 86%);
   aspect-ratio: var(--ar, 2 / 3);
   padding: 0;
   border: 0;
@@ -1743,12 +1746,21 @@ html.bh-gated .bh-music {
   left: auto;
   right: 10px;
 }
+.pswp--wedding {
+  --bh-thumb-h: 48px;
+  --bh-strip-h: calc(var(--bh-thumb-h) + 20px + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .pswp--wedding {
+    --bh-thumb-h: 60px;
+  }
+}
 .pswp__caption {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  padding: 3.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+  bottom: var(--bh-strip-h);
+  padding: 3.5rem 1.25rem 0.75rem;
   text-align: center;
   color: #fff7eb;
   background: linear-gradient(to top, rgba(12, 5, 7, 0.82), rgba(12, 5, 7, 0.5) 45%, rgba(12, 5, 7, 0));
@@ -1768,6 +1780,75 @@ html.bh-gated .bh-music {
   font-size: 1.02rem;
   line-height: 1.5;
   color: rgba(255, 247, 235, 0.78);
+}
+
+/* Dải ảnh nhỏ dưới trình xem, ảnh đang mở được viền vàng */
+.pswp__thumbs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scrollbar-width: none;
+  background: rgba(12, 5, 7, 0.82);
+}
+.pswp__thumbs::-webkit-scrollbar {
+  display: none;
+}
+.pswp__thumb {
+  position: relative;
+  flex: 0 0 auto;
+  height: var(--bh-thumb-h);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #2a1015;
+  opacity: 0.45;
+  cursor: pointer;
+  transition: opacity 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+/* ít ảnh thì dải nằm giữa, nhiều ảnh thì cuộn ngang */
+.pswp__thumb:first-child {
+  margin-left: auto;
+}
+.pswp__thumb:last-child {
+  margin-right: auto;
+}
+.pswp__thumb img {
+  display: block;
+  width: auto;
+  height: 100%;
+  pointer-events: none;
+}
+.pswp__thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: inherit;
+  transition: border-color 0.25s;
+}
+.pswp__thumb:hover,
+.pswp__thumb:focus-visible {
+  opacity: 0.8;
+}
+.pswp__thumb:focus-visible {
+  outline: 2px solid #fff7eb;
+  outline-offset: -2px;
+}
+.pswp__thumb.is-active {
+  opacity: 1;
+}
+.pswp__thumb.is-active::after {
+  border-color: var(--bh-gold-light);
 }
 
 /* ── Tôn trọng prefers-reduced-motion ─────────────────────── */
