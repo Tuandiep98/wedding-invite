@@ -1377,7 +1377,12 @@ figure {
   aspect-ratio: 1;
   object-fit: contain;
 }
+/* Tên chủ tài khoản dài xuống 2 dòng: nút "Sao chép STK" của 2 thẻ vẫn thẳng hàng ở đáy */
 .bh-gift__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
   margin-top: 0.6rem;
 }
 .bh-gift__bank {
@@ -1397,9 +1402,10 @@ figure {
   font-size: 0.66rem;
   letter-spacing: 0.04em;
   color: var(--bh-ink-muted);
+  margin-bottom: 0.55rem;
 }
 .bh-gift__copy {
-  margin-top: 0.55rem;
+  margin-top: auto;
   padding: 0.32rem 0.85rem;
   border: 1px solid rgba(81, 20, 25, 0.35);
   border-radius: 999px;
@@ -1448,6 +1454,10 @@ figure {
   font-family: var(--bh-font-couple);
   font-size: 2.5rem;
   line-height: 1.2;
+}
+/* Màn hẹp chỉ xuống dòng sau "&", không tách đôi tên */
+.bh-footer__names span {
+  white-space: nowrap;
 }
 .bh-footer__date {
   margin-top: 0.4rem;
@@ -1557,7 +1567,8 @@ figure {
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.55);
   font-family: var(--bh-font-ui);
-  font-size: 0.92rem;
+  /* 16px: nhỏ hơn thì iOS Safari tự phóng to trang khi chạm vào ô */
+  font-size: 1rem;
   color: var(--bh-wine);
   transition:
     border-color 0.2s,

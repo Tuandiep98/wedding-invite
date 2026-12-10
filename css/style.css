@@ -2335,6 +2335,8 @@ html.has-ring-gate body {
   margin: 0;
   padding: 0;
   border: none;
+  /* Ảnh cầu hôn lệch ngang trước khi hiện làm dialog cuộn ngang được trên điện thoại */
+  overflow-x: hidden;
   background:
     radial-gradient(
       circle at 50% 47%,
